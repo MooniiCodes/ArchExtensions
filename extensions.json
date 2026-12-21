@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "repository": "MooniiCodes/ArchExtensions",
+  "updated_at": "2026-12-21T00:00:00Z",
+  "extensions": [
+    {
+      "id": "catppuccin-mocha",
+      "name": "Catppuccin Mocha",
+      "version": "1.2.0",
+      "author": "MooniiCodes",
+      "description": "Soothing pastel dark theme for Arch Browser with lavender accents.",
+      "kind": "theme",
+      "tags": ["theme", "dark", "pastel"],
+      "icon": null,
+      "entry": null,
+      "css": null,
+      "theme": "themes/catppuccin-mocha.json",
+      "permissions": ["theme"],
+      "homepage": "https://github.com/MooniiCodes/ArchExtensions"
+    }
+  ]
+}
