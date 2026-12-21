@@ -1,0 +1,16 @@
+ytd-ad-slot-renderer,
+ytd-banner-promo-renderer,
+ytd-display-ad-renderer,
+ytd-promoted-sparkles-web-renderer,
+ytd-promoted-video-renderer,
+ytd-compact-promoted-video-renderer,
+ytd-in-feed-ad-layout-renderer,
+ytd-mealbar-promo-renderer,
+#masthead-ad,
+#player-ads,
+.ytp-ad-module,
+.ytp-ad-overlay-container,
+.ytp-ad-text-overlay,
+tp-yt-paper-dialog:has(ytd-enforcement-message-view-model) {
+  display: none !important;
+}
