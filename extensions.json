@@ -10,7 +10,7 @@
       "author": "MooniiCodes",
       "description": "Removes YouTube feed, banner, overlay, and video ads and auto-skips pre-roll/mid-roll ads.",
       "kind": "extension",
-      "tags": ["youtube", "adblock", "privacy"],
+      "tags": ["YouTube", "AdBlock", "Useful"],
       "icon": null,
       "entry": "extensions/byebye-yt-ads.js",
       "css": "extensions/byebye-yt-ads.css",
