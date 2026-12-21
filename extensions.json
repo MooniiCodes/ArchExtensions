@@ -11,6 +11,7 @@
       "description": "Soothing pastel dark theme for Arch Browser with lavender accents.",
       "kind": "theme",
       "tags": ["theme", "dark", "pastel"],
+      "icon": null,
       "entry": null,
       "css": null,
       "theme": "themes/catppuccin-mocha.json",
