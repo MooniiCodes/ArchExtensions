@@ -1,0 +1,14 @@
+{
+  "name": "Catppuccin Mocha",
+  "variables": {
+    "--bg": "#1e1e2e",
+    "--surface": "#181825",
+    "--surface-2": "#313244",
+    "--hover": "#3b3d52",
+    "--active": "#45475a",
+    "--border": "#313244",
+    "--text": "#cdd6f4",
+    "--muted": "#a6adc8",
+    "--accent": "#cba6f7"
+  }
+}
