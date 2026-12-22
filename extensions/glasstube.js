@@ -1,4 +1,4 @@
-/* GlassTube v1.0.0 — 1:1 Arch Browser Extension Port (MIT License, github.com/theysap/GlassTube)
+/* GlassTube v1.0.1 — 1:1 Arch Browser Extension Port (MIT License, github.com/theysap/GlassTube)
  * Standalone single-file bundle: all 14 upstream content/bridge modules + 1:1 popup UI.
  * Toolbar click or Alt+Shift+G toggles the GlassTube settings popup.
  */
@@ -91,7 +91,7 @@
   const __gtSyncArea = __gtSyncStorageArea();
   const chrome = {
     runtime: {
-      getManifest: () => ({ name: 'GlassTube', version: '1.0.0' }),
+      getManifest: () => ({ name: 'GlassTube', version: '1.0.1' }),
       getURL: (p) => {
         const clean = String(p || '').replace(/^\.\//, '').replace(/^\/+/, '');
         if (__GT_ICONS[clean]) return __GT_ICONS[clean];
