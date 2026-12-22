@@ -23,7 +23,7 @@
       "name": "uBlock Origin",
       "version": "1.61.2",
       "author": "MooniiCodes (ported from gorhill)",
-      "description": "Fast, lightweight wide-spectrum blocker with EasyList, EasyPrivacy, YouTube/social filters, cosmetic filtering, Element Zapper, Element Picker, request logger, and custom uBlock filter syntax.",
+      "description": "Fast, lightweight wide-spectrum blocker with EasyList, EasyPrivacy, YouTube/social filters, cosmetic filtering, Element Zapper, Element Picker, request logger, and custom uBlock filter syntax. Source code: https://github.com/MooniiCodes/ArchExtensions/tree/main/extensions",
       "kind": "extension",
       "tags": ["adblock", "privacy", "security", "ublock"],
       "icon": null,
