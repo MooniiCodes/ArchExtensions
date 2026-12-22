@@ -19,6 +19,21 @@
       "homepage": "https://github.com/fied1k/JustGiveMeTheRecipe_ext"
     },
     {
+      "id": "ublock-origin",
+      "name": "uBlock Origin",
+      "version": "1.61.2",
+      "author": "MooniiCodes (ported from gorhill)",
+      "description": "Fast, lightweight wide-spectrum blocker with EasyList, EasyPrivacy, YouTube/social filters, cosmetic filtering, Element Zapper, Element Picker, request logger, and custom uBlock filter syntax.",
+      "kind": "extension",
+      "tags": ["adblock", "privacy", "security", "ublock"],
+      "icon": null,
+      "entry": "extensions/ublock-origin.js",
+      "css": "extensions/ublock-origin.css",
+      "theme": null,
+      "permissions": ["allUrls", "storage"],
+      "homepage": "https://github.com/gorhill/uBlock"
+    },
+    {
       "id": "byebye-yt-ads",
       "name": "ByeByeYTAds",
       "version": "1.0.0",
