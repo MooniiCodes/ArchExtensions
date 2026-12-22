@@ -10,7 +10,7 @@
       "author": "MooniiCodes (ported from theysap)",
       "description": "Reimagines YouTube as a cinematic, Apple TV-inspired Liquid Glass experience with a rotating Top Shelf hero, frosted chrome, ambient player glow, floating watch capsule, and live settings panel.",
       "kind": "extension",
-      "tags": ["youtube", "theme", "glass", "cinema"],
+      "tags": ["YouTube", "theme", "glass", "cinema"],
       "icon": null,
       "entry": "extensions/glasstube.js",
       "css": "extensions/glasstube.css",
