@@ -613,148 +613,207 @@
     `;
   }
 
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    if (attrs) {
+      for (const k of Object.keys(attrs)) {
+        const v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'checked') el.checked = !!v;
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (v === true) el.setAttribute(k, '');
+        else el.setAttribute(k, String(v));
+      }
+    }
+    for (const c of children) {
+      if (c === null || c === undefined || c === false) continue;
+      if (Array.isArray(c)) {
+        for (const sub of c) {
+          if (sub !== null && sub !== undefined && sub !== false) {
+            el.appendChild(typeof sub === 'string' ? document.createTextNode(sub) : sub);
+          }
+        }
+      } else {
+        el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      }
+    }
+    return el;
+  }
+
   function renderWorkspace(toastMsg) {
     if (!shadow || !activeRecipe) return;
     const r = activeRecipe;
     const unitLabel = state.unitMode === 'metric' ? 'Units: Metric (g/ml)' : state.unitMode === 'us' ? 'Units: US Customary' : 'Units: Original';
-    const metaPills = [
-      r.prepTime && `<span class="pill"><b>Prep:</b> ${escapeHtml(r.prepTime)}</span>`,
-      r.cookTime && `<span class="pill"><b>Cook:</b> ${escapeHtml(r.cookTime)}</span>`,
-      r.totalTime && `<span class="pill"><b>Total:</b> ${escapeHtml(r.totalTime)}</span>`,
-      r.yield && `<span class="pill"><b>Yield:</b> ${escapeHtml(r.yield)}</span>`,
-      state.scale !== 1 && `<span class="pill"><b>Scale:</b> ${state.scale}×</span>`,
-    ].filter(Boolean).join('');
 
-    const ingsHtml = r.ingredients.length
-      ? `<ul class="ings">${r.ingredients.map((ing) => `<li><label><input type="checkbox"><span>${escapeHtml(formatIngredient(ing, state.scale, state.unitMode))}</span></label></li>`).join('')}</ul>`
-      : '';
+    const metaNodes = [];
+    if (r.prepTime) metaNodes.push(h('span', { class: 'pill' }, h('b', { text: 'Prep: ' }), r.prepTime));
+    if (r.cookTime) metaNodes.push(h('span', { class: 'pill' }, h('b', { text: 'Cook: ' }), r.cookTime));
+    if (r.totalTime) metaNodes.push(h('span', { class: 'pill' }, h('b', { text: 'Total: ' }), r.totalTime));
+    if (r.yield) metaNodes.push(h('span', { class: 'pill' }, h('b', { text: 'Yield: ' }), r.yield));
+    if (state.scale !== 1) metaNodes.push(h('span', { class: 'pill' }, h('b', { text: 'Scale: ' }), `${state.scale}×`));
 
-    let stepNum = 1;
-    const stepsHtml = r.instructions.length
-      ? `<div class="steps">${r.instructions.map((st) => {
-          if (/^\*\*.+\*\*$/.test(st)) return `<h3>${escapeHtml(st.slice(2, -2))}</h3>`;
-          return `<div class="step"><span class="step-num">${stepNum++}</span><span>${escapeHtml(st)}</span></div>`;
-        }).join('')}</div>`
-      : '';
-
-    const rawHtml = (!r.ingredients.length && !r.instructions.length && r.rawFallback)
-      ? `<div class="pill" style="margin-bottom:14px;">No structured recipe schema found on this page — showing readable text excerpt.</div><div class="raw">${escapeHtml(r.rawFallback)}</div>`
-      : '';
-
-    const savedHtml = state.showSaved
-      ? `<div class="saved-list">${
-          state.saved.length
-            ? state.saved.map((item, idx) => `<div class="saved-item"><button class="link" data-open="${idx}" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</button><button class="del" data-del="${idx}" title="Delete">×</button></div>`).join('')
-            : `<div class="brand-sub">No saved recipes yet.</div>`
-        }</div>`
-      : '';
-
-    shadow.innerHTML = `<style>${getStyles()}</style>
-      <div class="overlay">
-        <aside class="sidebar">
-          <div>
-            <div class="brand"><span>JGMTR!</span><button id="closeBtn" title="Close (Esc)" style="padding:4px 9px;">×</button></div>
-            <div class="brand-sub">JustGiveMeTheRecipe · Native Arch</div>
-          </div>
-          <div>
-            <div class="sec-label">Scale Servings</div>
-            <div class="row">
-              ${[0.5, 1, 1.5, 2, 3].map((sc) => `<button class="sm ${state.scale === sc ? 'on' : ''}" data-scale="${sc}">${sc}×</button>`).join('')}
-            </div>
-          </div>
-          <div class="stack">
-            <button id="unitBtn">${unitLabel}</button>
-            <button id="saveBtn" class="pri">Save Recipe</button>
-            <button id="toggleSavedBtn">${state.showSaved ? 'Hide' : 'Saved'} Recipes (${state.saved.length})</button>
-            ${savedHtml}
-          </div>
-          <div>
-            <div class="sec-label">Reader Theme</div>
-            <div class="row">
-              <button class="sm ${state.theme === 'dark' ? 'on' : ''}" data-theme="dark">Dark</button>
-              <button class="sm ${state.theme === 'paper' ? 'on' : ''}" data-theme="paper">Paper</button>
-              <button class="sm ${state.theme === 'light' ? 'on' : ''}" data-theme="light">Light</button>
-            </div>
-          </div>
-          <div class="stack">
-            <button id="copyBtn">Copy Markdown</button>
-            <button id="printBtn">Print Recipe</button>
-          </div>
-          <div class="toast" id="toast">${escapeHtml(toastMsg || '')}</div>
-        </aside>
-        <main class="main">
-          <article class="sheet">
-            <h1>${escapeHtml(r.title)}</h1>
-            ${r.sourceUrl ? `<a class="src" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(r.sourceUrl)}</a>` : ''}
-            ${metaPills ? `<div class="pills">${metaPills}</div>` : ''}
-            ${ingsHtml ? `<h2>Ingredients</h2>${ingsHtml}` : ''}
-            ${stepsHtml ? `<h2>Instructions</h2>${stepsHtml}` : ''}
-            ${rawHtml}
-          </article>
-        </main>
-      </div>`;
-
-    shadow.getElementById('closeBtn').onclick = closeWorkspace;
-    shadow.getElementById('unitBtn').onclick = () => {
-      state.unitMode = state.unitMode === 'original' ? 'metric' : state.unitMode === 'metric' ? 'us' : 'original';
-      storageSet(STORAGE_KEY_PREFS, { theme: state.theme, unitMode: state.unitMode });
-      renderWorkspace();
-    };
-    shadow.getElementById('saveBtn').onclick = async () => {
-      const copy = Object.assign({}, activeRecipe, { savedAt: Date.now() });
-      state.saved = [copy].concat(state.saved.filter((x) => x.sourceUrl !== copy.sourceUrl || x.title !== copy.title)).slice(0, 50);
-      await storageSet(STORAGE_KEY_RECIPES, state.saved);
-      renderWorkspace('Recipe saved!');
-    };
-    shadow.getElementById('toggleSavedBtn').onclick = () => {
-      state.showSaved = !state.showSaved;
-      renderWorkspace();
-    };
-    shadow.getElementById('copyBtn').onclick = () => {
-      const md = recipeToMarkdown(activeRecipe, state.scale, state.unitMode);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(md).then(() => renderWorkspace('Copied Markdown!'), () => renderWorkspace('Copy failed'));
+    const savedNodes = [];
+    if (state.showSaved) {
+      const list = h('div', { class: 'saved-list' });
+      if (state.saved.length) {
+        state.saved.forEach((item, idx) => {
+          list.appendChild(h('div', { class: 'saved-item' },
+            h('button', {
+              type: 'button',
+              class: 'link',
+              title: item.title,
+              text: item.title,
+              onclick: () => {
+                activeRecipe = state.saved[idx];
+                state.scale = 1;
+                renderWorkspace('Loaded saved recipe');
+              },
+            }),
+            h('button', {
+              type: 'button',
+              class: 'del',
+              title: 'Delete',
+              text: '×',
+              onclick: async () => {
+                state.saved.splice(idx, 1);
+                await storageSet(STORAGE_KEY_RECIPES, state.saved);
+                renderWorkspace('Removed saved recipe');
+              },
+            }),
+          ));
+        });
       } else {
-        renderWorkspace('Clipboard unavailable');
+        list.appendChild(h('div', { class: 'brand-sub', text: 'No saved recipes yet.' }));
       }
-    };
-    shadow.getElementById('printBtn').onclick = () => {
-      window.print();
-    };
-    shadow.querySelectorAll('[data-scale]').forEach((btn) => {
-      btn.onclick = () => {
-        state.scale = Number(btn.getAttribute('data-scale')) || 1;
-        renderWorkspace();
-      };
-    });
-    shadow.querySelectorAll('[data-theme]').forEach((btn) => {
-      btn.onclick = () => {
-        state.theme = btn.getAttribute('data-theme') || 'dark';
-        storageSet(STORAGE_KEY_PREFS, { theme: state.theme, unitMode: state.unitMode });
-        renderWorkspace();
-      };
-    });
-    shadow.querySelectorAll('[data-open]').forEach((btn) => {
-      btn.onclick = () => {
-        const idx = Number(btn.getAttribute('data-open'));
-        if (state.saved[idx]) {
-          activeRecipe = state.saved[idx];
-          state.scale = 1;
-          renderWorkspace('Loaded saved recipe');
+      savedNodes.push(list);
+    }
+
+    const sheetKids = [h('h1', { text: r.title })];
+    if (r.sourceUrl) {
+      sheetKids.push(h('a', { class: 'src', href: r.sourceUrl, target: '_blank', rel: 'noopener', text: r.sourceUrl }));
+    }
+    if (metaNodes.length) sheetKids.push(h('div', { class: 'pills' }, metaNodes));
+    if (r.ingredients.length) {
+      sheetKids.push(
+        h('h2', { text: 'Ingredients' }),
+        h('ul', { class: 'ings' }, r.ingredients.map((ing) =>
+          h('li', null, h('label', null,
+            h('input', { type: 'checkbox' }),
+            h('span', { text: formatIngredient(ing, state.scale, state.unitMode) }),
+          )),
+        )),
+      );
+    }
+    if (r.instructions.length) {
+      let stepNum = 1;
+      const stepsEl = h('div', { class: 'steps' });
+      r.instructions.forEach((st) => {
+        if (/^\*\*.+\*\*$/.test(st)) {
+          stepsEl.appendChild(h('h3', { text: st.slice(2, -2) }));
+        } else {
+          const stepDiv = h('div', { class: 'step' },
+            h('span', { class: 'step-num', text: String(stepNum++) }),
+            h('span', { text: st }),
+          );
+          stepDiv.onclick = () => stepDiv.classList.toggle('active');
+          stepsEl.appendChild(stepDiv);
         }
-      };
-    });
-    shadow.querySelectorAll('[data-del]').forEach((btn) => {
-      btn.onclick = async () => {
-        const idx = Number(btn.getAttribute('data-del'));
-        state.saved.splice(idx, 1);
-        await storageSet(STORAGE_KEY_RECIPES, state.saved);
-        renderWorkspace('Removed saved recipe');
-      };
-    });
-    shadow.querySelectorAll('.step').forEach((el) => {
-      el.onclick = () => el.classList.toggle('active');
-    });
+      });
+      sheetKids.push(h('h2', { text: 'Instructions' }), stepsEl);
+    }
+    if (!r.ingredients.length && !r.instructions.length && r.rawFallback) {
+      sheetKids.push(
+        h('div', { class: 'pill', style: 'margin-bottom:14px;', text: 'No structured recipe schema found on this page — showing readable text excerpt.' }),
+        h('div', { class: 'raw', text: r.rawFallback }),
+      );
+    }
+
+    const overlay = h('div', { class: 'overlay' },
+      h('aside', { class: 'sidebar' },
+        h('div', null,
+          h('div', { class: 'brand' },
+            h('span', { text: 'JGMTR!' }),
+            h('button', { type: 'button', title: 'Close (Esc)', style: 'padding:4px 9px;', text: '×', onclick: closeWorkspace }),
+          ),
+          h('div', { class: 'brand-sub', text: 'JustGiveMeTheRecipe · Native Arch' }),
+        ),
+        h('div', null,
+          h('div', { class: 'sec-label', text: 'Scale Servings' }),
+          h('div', { class: 'row' },
+            [0.5, 1, 1.5, 2, 3].map((sc) => h('button', {
+              type: 'button',
+              class: 'sm ' + (state.scale === sc ? 'on' : ''),
+              text: `${sc}×`,
+              onclick: () => { state.scale = sc; renderWorkspace(); },
+            })),
+          ),
+        ),
+        h('div', { class: 'stack' },
+          h('button', {
+            type: 'button',
+            text: unitLabel,
+            onclick: () => {
+              state.unitMode = state.unitMode === 'original' ? 'metric' : state.unitMode === 'metric' ? 'us' : 'original';
+              storageSet(STORAGE_KEY_PREFS, { theme: state.theme, unitMode: state.unitMode });
+              renderWorkspace();
+            },
+          }),
+          h('button', {
+            type: 'button',
+            class: 'pri',
+            text: 'Save Recipe',
+            onclick: async () => {
+              const copy = Object.assign({}, activeRecipe, { savedAt: Date.now() });
+              state.saved = [copy].concat(state.saved.filter((x) => x.sourceUrl !== copy.sourceUrl || x.title !== copy.title)).slice(0, 50);
+              await storageSet(STORAGE_KEY_RECIPES, state.saved);
+              renderWorkspace('Recipe saved!');
+            },
+          }),
+          h('button', {
+            type: 'button',
+            text: `${state.showSaved ? 'Hide' : 'Saved'} Recipes (${state.saved.length})`,
+            onclick: () => { state.showSaved = !state.showSaved; renderWorkspace(); },
+          }),
+          savedNodes,
+        ),
+        h('div', null,
+          h('div', { class: 'sec-label', text: 'Reader Theme' }),
+          h('div', { class: 'row' },
+            ['dark', 'paper', 'light'].map((th) => h('button', {
+              type: 'button',
+              class: 'sm ' + (state.theme === th ? 'on' : ''),
+              text: th.charAt(0).toUpperCase() + th.slice(1),
+              onclick: () => {
+                state.theme = th;
+                storageSet(STORAGE_KEY_PREFS, { theme: state.theme, unitMode: state.unitMode });
+                renderWorkspace();
+              },
+            })),
+          ),
+        ),
+        h('div', { class: 'stack' },
+          h('button', {
+            type: 'button',
+            text: 'Copy Markdown',
+            onclick: () => {
+              const md = recipeToMarkdown(activeRecipe, state.scale, state.unitMode);
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(md).then(() => renderWorkspace('Copied Markdown!'), () => renderWorkspace('Copy failed'));
+              } else {
+                renderWorkspace('Clipboard unavailable');
+              }
+            },
+          }),
+          h('button', { type: 'button', text: 'Print Recipe', onclick: () => window.print() }),
+        ),
+        h('div', { class: 'toast', text: toastMsg || '' }),
+      ),
+      h('main', { class: 'main' }, h('article', { class: 'sheet' }, sheetKids)),
+    );
+
+    shadow.replaceChildren(h('style', { text: getStyles() }), overlay);
   }
 
   function onKeyDown(e) {
@@ -816,21 +875,25 @@
       return;
     }
     if (fabEl || hostEl) return;
-    const btn = document.createElement('div');
-    btn.id = 'arch-jgmtr-fab';
-    btn.setAttribute('role', 'button');
-    btn.setAttribute('title', 'Open recipe in JustGiveMeTheRecipe');
-    btn.innerHTML = `<span class="jgmtr-fab-icon">R</span><span>Recipe</span><button type="button" class="jgmtr-fab-dismiss" title="Dismiss">×</button>`;
-    btn.onclick = (e) => {
-      if (e.target && e.target.classList && e.target.classList.contains('jgmtr-fab-dismiss')) {
-        e.stopPropagation();
-        dismissedUrl = location.href;
-        btn.remove();
-        fabEl = null;
-        return;
-      }
-      openWorkspace(true);
-    };
+    const btn = h('div', {
+      id: 'arch-jgmtr-fab',
+      role: 'button',
+      title: 'Open recipe in JustGiveMeTheRecipe',
+      onclick: (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('jgmtr-fab-dismiss')) {
+          e.stopPropagation();
+          dismissedUrl = location.href;
+          btn.remove();
+          fabEl = null;
+          return;
+        }
+        openWorkspace(true);
+      },
+    },
+      h('span', { class: 'jgmtr-fab-icon', text: 'R' }),
+      h('span', { text: 'Recipe' }),
+      h('button', { type: 'button', class: 'jgmtr-fab-dismiss', title: 'Dismiss', text: '×' }),
+    );
     (document.body || document.documentElement).appendChild(btn);
     fabEl = btn;
   }
