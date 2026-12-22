@@ -19,21 +19,6 @@
       "homepage": "https://github.com/fied1k/JustGiveMeTheRecipe_ext"
     },
     {
-      "id": "byebye-yt-ads",
-      "name": "ByeByeYTAds",
-      "version": "1.0.0",
-      "author": "MooniiCodes",
-      "description": "Removes YouTube feed, banner, overlay, and video ads and auto-skips pre-roll/mid-roll ads.",
-      "kind": "extension",
-      "tags": ["YouTube", "AdBlock", "Useful"],
-      "icon": null,
-      "entry": "extensions/byebye-yt-ads.js",
-      "css": "extensions/byebye-yt-ads.css",
-      "theme": null,
-      "permissions": ["youtube.com"],
-      "homepage": "https://github.com/MooniiCodes/ArchExtensions"
-    },
-    {
       "id": "catppuccin-mocha",
       "name": "Catppuccin Mocha",
       "version": "1.2.0",
