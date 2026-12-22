@@ -1,4 +1,4 @@
-/* GlassTube v1.0.1 — 1:1 Arch Browser Extension Port (MIT License, github.com/theysap/GlassTube)
+/* GlassTube v1.0.2 — 1:1 Arch Browser Extension Port (MIT License, github.com/theysap/GlassTube)
  * Standalone single-file bundle: all 14 upstream content/bridge modules + 1:1 popup UI.
  * Toolbar click or Alt+Shift+G toggles the GlassTube settings popup.
  */
@@ -48,6 +48,25 @@
     }
     return out;
   }
+  function __gtUpdateBadge(enabled) {
+    try {
+      if (__gtRawChrome && __gtRawChrome.action) {
+        if (__gtRawChrome.action.setBadgeBackgroundColor) {
+          __gtRawChrome.action.setBadgeBackgroundColor({ color: '#3a3a44' });
+        }
+        if (__gtRawChrome.action.setBadgeText) {
+          __gtRawChrome.action.setBadgeText({ text: enabled ? '' : 'OFF' });
+        }
+      }
+    } catch {}
+  }
+  function __gtEmitStorageChanges(changes) {
+    if (!changes || !Object.keys(changes).length) return;
+    if (Object.prototype.hasOwnProperty.call(changes, 'enabled')) {
+      __gtUpdateBadge(changes.enabled.newValue !== false);
+    }
+    __gtStorageListeners.forEach((fn) => { try { fn(changes, 'sync'); } catch {} });
+  }
   function __gtSyncStorageArea() {
     return {
       async get(keys) {
@@ -71,7 +90,7 @@
           store[k] = v;
         });
         __gtWriteStore(store);
-        __gtStorageListeners.forEach((fn) => { try { fn(changes, 'sync'); } catch {} });
+        __gtEmitStorageChanges(changes);
       },
       async remove(keys) {
         const list = Array.isArray(keys) ? keys : [keys];
@@ -84,14 +103,55 @@
           }
         });
         __gtWriteStore(store);
-        __gtStorageListeners.forEach((fn) => { try { fn(changes, 'sync'); } catch {} });
+        __gtEmitStorageChanges(changes);
       },
     };
   }
   const __gtSyncArea = __gtSyncStorageArea();
+  (async () => {
+    try {
+      const s = await __gtSyncArea.get({ enabled: true });
+      __gtUpdateBadge(s.enabled !== false);
+    } catch { __gtUpdateBadge(true); }
+  })();
+  window.addEventListener('storage', (e) => {
+    if (!e || e.key !== __GT_STORE_KEY) return;
+    try {
+      const prev = e.oldValue ? JSON.parse(e.oldValue) : {};
+      const next = e.newValue ? JSON.parse(e.newValue) : {};
+      const changes = {};
+      new Set([...Object.keys(prev), ...Object.keys(next)]).forEach((k) => {
+        if (JSON.stringify(prev[k]) !== JSON.stringify(next[k])) {
+          changes[k] = { oldValue: prev[k], newValue: next[k] };
+        }
+      });
+      __gtEmitStorageChanges(changes);
+    } catch {}
+  });
+  try {
+    if (__gtRawChrome && __gtRawChrome.storage && __gtRawChrome.storage.onChanged && __gtRawChrome.storage.onChanged.addListener) {
+      __gtRawChrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local' && area !== 'sync') return;
+        const entry = changes && changes[__GT_STORE_KEY];
+        if (!entry) return;
+        const prev = (entry.oldValue && typeof entry.oldValue === 'object') ? entry.oldValue : {};
+        const next = (entry.newValue && typeof entry.newValue === 'object') ? entry.newValue : {};
+        const diff = {};
+        new Set([...Object.keys(prev), ...Object.keys(next)]).forEach((k) => {
+          if (JSON.stringify(prev[k]) !== JSON.stringify(next[k])) {
+            diff[k] = { oldValue: prev[k], newValue: next[k] };
+          }
+        });
+        if (Object.keys(diff).length) {
+          try { localStorage.setItem(__GT_STORE_KEY, JSON.stringify(next)); } catch {}
+          __gtEmitStorageChanges(diff);
+        }
+      });
+    }
+  } catch {}
   const chrome = {
     runtime: {
-      getManifest: () => ({ name: 'GlassTube', version: '1.0.1' }),
+      getManifest: () => ({ name: 'GlassTube', version: '1.0.2' }),
       getURL: (p) => {
         const clean = String(p || '').replace(/^\.\//, '').replace(/^\/+/, '');
         if (__GT_ICONS[clean]) return __GT_ICONS[clean];
@@ -4223,12 +4283,12 @@
   if (!GT) return;
   const GROUPS = [
     {
-      title: 'Surfaces',
+      title: 'Experience',
       options: [
-        { key: 'home', label: 'Top Shelf Home', hint: 'Rotating hero and sideways shelves' },
-        { key: 'watch', label: 'Cinematic Watch', hint: 'Full-width player and glass card' },
-        { key: 'controls', label: 'Glass Player Controls', hint: 'Capsule bar with preview scrubber', requires: 'watch' },
-        { key: 'pages', label: 'Every Page', hint: 'Channels, playlists, library, search' },
+        { key: 'home', label: 'Top Shelf Home', hint: 'Hero, shelves and remote-style navigation' },
+        { key: 'watch', label: 'Cinematic Watch Page', hint: 'Full-screen player, Up Next shelf' },
+        { key: 'controls', label: 'tvOS Player Controls', hint: 'Glass controls with scrub previews', requires: 'watch' },
+        { key: 'pages', label: 'tvOS Browse Pages', hint: 'Channels, playlists, library, search' },
         { key: 'shorts', label: 'Cinematic Shorts', hint: 'Ambient glow and glass actions' },
         { key: 'pip', label: 'Picture in Picture', hint: 'Floating player with glass controls' },
       ],
@@ -4280,7 +4340,12 @@
   };
 
   let host = null;
+  let onOutsideClick = null;
   const closePopup = () => {
+    if (onOutsideClick) {
+      document.removeEventListener('pointerdown', onOutsideClick, true);
+      onOutsideClick = null;
+    }
     if (host) {
       host.remove();
       host = null;
@@ -4299,7 +4364,7 @@
     const styleEl = el('style', {
       textContent: __GT_POPUP_CSS +
         '\n.gt-pop-root { border-radius: 20px; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 28px 68px rgba(0,0,0,0.65); overflow: hidden; max-height: calc(100vh - 28px); overflow-y: auto; position: relative; }' +
-        '\n.gt-pop-close { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.1); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }' +
+        '\n.gt-pop-close { flex: none; margin-left: 0; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.1); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }' +
         '\n.gt-pop-close:hover { background: rgba(255,255,255,0.22); }',
     });
 
@@ -4332,12 +4397,22 @@
     const closeBtn = el('button', { type: 'button', className: 'gt-pop-close', title: 'Close (Esc)', textContent: '×' });
     closeBtn.addEventListener('click', closePopup);
 
+    const manualLink = el('a', {
+      className: 'manual',
+      href: 'https://github.com/theysap/GlassTube/blob/master/USERMANUAL.md',
+      target: '_blank',
+      rel: 'noopener',
+      title: 'How to use every GlassTube option',
+      textContent: 'Read manual',
+    });
+
     const head = el('header', { className: 'head' },
       el('img', { className: 'logo', src: chrome.runtime.getURL('icons/icon48.png'), alt: '', width: 40, height: 40 }),
       el('div', {},
         el('h1', { textContent: 'GlassTube' }),
         el('p', { className: 'version', textContent: 'Version ' + chrome.runtime.getManifest().version }),
       ),
+      manualLink,
       closeBtn,
     );
 
@@ -4401,6 +4476,14 @@
     shadow.append(styleEl, root);
     document.documentElement.append(host);
     reflectDeps();
+    onOutsideClick = (e) => {
+      if (!host) return;
+      const path = (e && typeof e.composedPath === 'function') ? e.composedPath() : [];
+      if (!path.includes(host) && e.target !== host) closePopup();
+    };
+    setTimeout(() => {
+      if (host && onOutsideClick) document.addEventListener('pointerdown', onOutsideClick, true);
+    }, 0);
   };
 
   window.__archGlassTubeTogglePopup = openPopup;
