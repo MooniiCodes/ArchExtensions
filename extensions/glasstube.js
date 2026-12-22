@@ -1,4 +1,4 @@
-/* GlassTube v1.0.2 — 1:1 Arch Browser Extension Port (MIT License, github.com/theysap/GlassTube)
+/* GlassTube v1.0.3 — 1:1 Arch Browser Extension Port (MIT License, github.com/theysap/GlassTube)
  * Standalone single-file bundle: all 14 upstream content/bridge modules + 1:1 popup UI.
  * Toolbar click or Alt+Shift+G toggles the GlassTube settings popup.
  */
@@ -151,7 +151,7 @@
   } catch {}
   const chrome = {
     runtime: {
-      getManifest: () => ({ name: 'GlassTube', version: '1.0.2' }),
+      getManifest: () => ({ name: 'GlassTube', version: '1.0.3' }),
       getURL: (p) => {
         const clean = String(p || '').replace(/^\.\//, '').replace(/^\/+/, '');
         if (__GT_ICONS[clean]) return __GT_ICONS[clean];
@@ -594,13 +594,29 @@
   };
   GT.ICONS = ICONS;
 
-  /** Returns a fresh <svg> element for a named icon (parsed from our own static markup). */
+  /** Returns a fresh <svg> element for a named icon using createElementNS (Trusted Types safe). */
   GT.svg = (name, cls = 'gt-icon') => {
-    const doc = new DOMParser().parseFromString(
-      `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[name] || ''}</svg>`,
-      'image/svg+xml'
-    );
-    return document.importNode(doc.documentElement, true);
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', cls);
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    const markup = ICONS[name] || '';
+    const tagRe = /<([a-zA-Z][\w-]*)\s*([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
+    const attrRe = /([a-zA-Z_:][\w:.-]*)\s*=\s*"([^"]*)"/g;
+    let m;
+    while ((m = tagRe.exec(markup)) !== null) {
+      const node = document.createElementNS(NS, m[1]);
+      let am;
+      attrRe.lastIndex = 0;
+      while ((am = attrRe.exec(m[2])) !== null) {
+        node.setAttribute(am[1], am[2]);
+      }
+      if (m[3]) node.textContent = m[3];
+      svg.appendChild(node);
+    }
+    return svg;
   };
 
   GT.waitFor = (selector, { timeout = 15000, root = document } = {}) =>
