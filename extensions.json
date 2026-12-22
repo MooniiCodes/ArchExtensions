@@ -4,6 +4,21 @@
   "updated_at": "2026-12-21T00:00:00Z",
   "extensions": [
     {
+      "id": "glasstube",
+      "name": "GlassTube",
+      "version": "1.0.0",
+      "author": "MooniiCodes (ported from theysap)",
+      "description": "Reimagines YouTube as a cinematic, Apple TV-inspired Liquid Glass experience with a rotating Top Shelf hero, frosted chrome, ambient player glow, floating watch capsule, and live settings panel.",
+      "kind": "extension",
+      "tags": ["youtube", "theme", "glass", "cinema"],
+      "icon": null,
+      "entry": "extensions/glasstube.js",
+      "css": "extensions/glasstube.css",
+      "theme": null,
+      "permissions": ["youtube.com", "storage"],
+      "homepage": "https://github.com/theysap/GlassTube"
+    },
+    {
       "id": "just-give-me-the-recipe",
       "name": "JustGiveMeTheRecipe",
       "version": "1.2.6",
