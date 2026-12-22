@@ -1,376 +1,2513 @@
-/* GlassTube — Native Arch Browser Extension
- * Ported from https://github.com/theysap/GlassTube
+/* GlassTube v1.0.0 — 1:1 Arch Browser Extension Port (MIT License, github.com/theysap/GlassTube) */
+
+/* === styles/theme.css === */
+/*
+ * GlassTube — global theme.
+ * Design tokens, a Liquid Glass restyle of YouTube's native pages and shared components.
+ * Everything is scoped under html.gt-on so disabling the extension restores YouTube instantly.
  */
 
-html[data-arch-glasstube="on"] {
-  --gt-bg: #05060a;
-  --gt-glass: rgba(18, 22, 34, 0.62);
-  --gt-glass-strong: rgba(14, 18, 28, 0.84);
-  --gt-border: rgba(255, 255, 255, 0.14);
-  --gt-accent: #60a5fa;
-  --gt-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
-}
+html.gt-on {
+  --gt-font:
+    -apple-system, blinkmacsystemfont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Inter',
+    system-ui, 'Segoe UI', roboto, sans-serif;
+  --gt-bg: #050507;
+  --gt-bg-2: #101015;
+  --gt-text: rgb(255 255 255 / 96%);
+  --gt-text-2: rgb(235 235 245 / 62%);
+  --gt-text-3: rgb(235 235 245 / 34%);
+  --gt-accent: #0a84ff;
+  --gt-live: #ff375f;
+  --gt-glass: rgb(58 58 66 / 42%);
+  --gt-glass-strong: rgb(44 44 52 / 72%);
+  --gt-glass-hover: rgb(255 255 255 / 18%);
+  --gt-glass-border: rgb(255 255 255 / 14%);
+  --gt-glass-rim: inset 0 1px 0 rgb(255 255 255 / 22%), inset 0 -1px 0 rgb(255 255 255 / 5%);
+  --gt-blur: blur(40px) saturate(185%);
+  --gt-shadow: 0 24px 60px -18px rgb(0 0 0 / 70%);
+  --gt-radius: 14px;
+  --gt-radius-lg: 24px;
+  --gt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gt-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --gt-gutter: clamp(20px, 4.2vw, 80px);
+  --gt-focus-scale: 1.08;
 
-html[data-arch-glasstube="on"][data-arch-gt-reduce-transparency="on"] {
-  --gt-glass: rgba(16, 19, 28, 0.96);
-  --gt-glass-strong: rgba(12, 15, 22, 0.99);
-}
+  /* Pin YouTube's own design tokens to a deep, glassy dark palette. */
+  --yt-spec-base-background: var(--gt-bg) !important;
+  --yt-spec-raised-background: var(--gt-bg-2) !important;
+  --yt-spec-menu-background: rgb(30 30 36 / 92%) !important;
+  --yt-spec-general-background-a: var(--gt-bg) !important;
+  --yt-spec-general-background-b: var(--gt-bg-2) !important;
+  --yt-spec-general-background-c: var(--gt-bg-2) !important;
+  --yt-spec-text-primary: var(--gt-text) !important;
+  --yt-spec-text-secondary: var(--gt-text-2) !important;
+  --yt-spec-text-disabled: var(--gt-text-3) !important;
+  --yt-spec-10-percent-layer: rgb(255 255 255 / 10%) !important;
+  --yt-spec-badge-chip-background: rgb(255 255 255 / 10%) !important;
+  --yt-spec-button-chip-background-hover: rgb(255 255 255 / 20%) !important;
+  --yt-spec-additive-background: rgb(255 255 255 / 10%) !important;
+  --yt-spec-outline: rgb(255 255 255 / 14%) !important;
+  --yt-spec-icon-active-other: var(--gt-text) !important;
+  --yt-spec-icon-inactive: var(--gt-text-2) !important;
+  --yt-spec-call-to-action: var(--gt-accent) !important;
+  --yt-spec-static-brand-red: var(--gt-live) !important;
+  --yt-spec-shadow: rgb(0 0 0 / 50%) !important;
+  --yt-spec-inverted-background: #f2f2f7 !important;
+  --yt-spec-text-primary-inverse: #0f0f0f !important;
 
-html[data-arch-glasstube="on"],
-html[data-arch-glasstube="on"] body,
-html[data-arch-glasstube="on"] ytd-app,
-html[data-arch-glasstube="on"] #content.ytd-app,
-html[data-arch-glasstube="on"] #page-manager.ytd-app {
+  color-scheme: dark;
   background: var(--gt-bg) !important;
-  background-color: var(--gt-bg) !important;
 }
 
-/* Frosted Liquid Glass Masthead */
-html[data-arch-glasstube="on"] ytd-masthead #background.ytd-masthead,
-html[data-arch-glasstube="on"] #masthead-container.ytd-app {
-  background: var(--gt-glass) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-  border-bottom: 1px solid var(--gt-border) !important;
+html.gt-on.gt-solid {
+  --gt-glass: rgb(44 44 50 / 100%);
+  --gt-glass-strong: rgb(36 36 42 / 100%);
+  --gt-blur: none;
 }
 
-html[data-arch-glasstube="on"][data-arch-gt-reduce-transparency="on"] ytd-masthead #background.ytd-masthead,
-html[data-arch-glasstube="on"][data-arch-gt-reduce-transparency="on"] #masthead-container.ytd-app {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+html.gt-on body {
+  background: var(--gt-bg) !important;
+  -webkit-font-smoothing: antialiased;
 }
 
-html[data-arch-glasstube="on"] ytd-searchbox #container.ytd-searchbox,
-html[data-arch-glasstube="on"] .ytSearchboxComponentInputBox {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid var(--gt-border) !important;
-  border-radius: 999px !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25) inset !important;
+html.gt-on body,
+html.gt-on ytd-app,
+html.gt-on body :where(*:not(svg, svg *, code, pre, kbd, samp)) {
+  font-family: var(--gt-font) !important;
+  font-stretch: normal !important;
 }
 
-/* Frosted Guide / Mini-Guide */
-html[data-arch-glasstube="on"] #guide-content.ytd-app,
-html[data-arch-glasstube="on"] ytd-mini-guide-renderer {
-  background: var(--gt-glass) !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+html.gt-on ytd-app {
+  background:
+    radial-gradient(120vw 80vh at 50% -20%, rgb(40 44 70 / 55%), transparent 60%), var(--gt-bg) !important;
 }
 
-html[data-arch-glasstube="on"][data-arch-gt-reduce-transparency="on"] #guide-content.ytd-app,
-html[data-arch-glasstube="on"][data-arch-gt-reduce-transparency="on"] ytd-mini-guide-renderer {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+/* ── Native chrome: glass masthead, guide, chips, menus ────────────────────── */
+html.gt-on #masthead-container.ytd-app,
+html.gt-on ytd-masthead {
+  background: transparent !important;
 }
 
-/* Chips Bar */
-html[data-arch-glasstube="on"] #chips-wrapper.ytd-feed-filter-chip-bar-renderer {
-  background: var(--gt-glass) !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+html.gt-on #masthead-container.ytd-app {
+  background: rgb(10 10 14 / 55%) !important;
+  backdrop-filter: var(--gt-blur);
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
 }
 
-html[data-arch-glasstube="on"] yt-chip-cloud-chip-renderer {
-  border-radius: 999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  background: rgba(255, 255, 255, 0.07) !important;
-  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
-}
-
-html[data-arch-glasstube="on"] yt-chip-cloud-chip-renderer[selected] {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border-color: rgba(255, 255, 255, 0.95) !important;
-}
-
-/* Video Cards & Liquid Glass Hover Lift */
-html[data-arch-glasstube="on"] ytd-rich-item-renderer #thumbnail,
-html[data-arch-glasstube="on"] ytd-video-renderer ytd-thumbnail,
-html[data-arch-glasstube="on"] ytd-compact-video-renderer ytd-thumbnail,
-html[data-arch-glasstube="on"] ytd-thumbnail a#thumbnail {
-  border-radius: 16px !important;
-  overflow: hidden !important;
-}
-
-html[data-arch-glasstube="on"][data-arch-gt-tilt="on"] ytd-rich-item-renderer #content,
-html[data-arch-glasstube="on"][data-arch-gt-tilt="on"] ytd-compact-video-renderer #dismissible,
-html[data-arch-glasstube="on"][data-arch-gt-tilt="on"] ytd-video-renderer #dismissible {
-  border-radius: 18px !important;
-  padding: 6px !important;
-  border: 1px solid transparent !important;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-html[data-arch-glasstube="on"][data-arch-gt-tilt="on"] ytd-rich-item-renderer:hover #content,
-html[data-arch-glasstube="on"][data-arch-gt-tilt="on"] ytd-compact-video-renderer:hover #dismissible,
-html[data-arch-glasstube="on"][data-arch-gt-tilt="on"] ytd-video-renderer:hover #dismissible {
-  transform: translateY(-4px) scale(1.015) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: var(--gt-border) !important;
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(255, 255, 255, 0.22) inset !important;
-}
-
-/* Watch Page Cinematic Player & Ambient Glow */
-html[data-arch-glasstube="on"] ytd-watch-flexy #player-container-inner,
-html[data-arch-glasstube="on"] ytd-watch-flexy #movie_player {
-  border-radius: 18px !important;
-  overflow: hidden !important;
-}
-
-html[data-arch-glasstube="on"][data-arch-gt-glow="on"] ytd-watch-flexy #player-container-outer {
-  position: relative !important;
-  border-radius: 20px !important;
-  box-shadow: 0 24px 80px rgba(96, 165, 250, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
-}
-
-/* Glass Description Card */
-html[data-arch-glasstube="on"] ytd-watch-metadata #description-inner {
-  background: var(--gt-glass) !important;
-  backdrop-filter: blur(20px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
-  border: 1px solid var(--gt-border) !important;
-  border-radius: 16px !important;
-  padding: 14px 16px !important;
-}
-
-html[data-arch-glasstube="on"] ytd-watch-metadata #top-row ytd-button-renderer button,
-html[data-arch-glasstube="on"] ytd-watch-metadata #top-row yt-button-shape button {
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  backdrop-filter: blur(12px) !important;
-}
-
-/* Hide Shorts Option */
-html[data-arch-glasstube="on"][data-arch-gt-hide-shorts="on"] ytd-rich-shelf-renderer[is-shorts],
-html[data-arch-glasstube="on"][data-arch-gt-hide-shorts="on"] ytd-reel-shelf-renderer,
-html[data-arch-glasstube="on"][data-arch-gt-hide-shorts="on"] ytd-guide-entry-renderer a[title="Shorts"],
-html[data-arch-glasstube="on"][data-arch-gt-hide-shorts="on"] ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
+html.gt-on ytd-masthead #background,
+html.gt-on ytd-masthead #frosted-glass,
+html.gt-on #frosted-glass.ytd-app {
   display: none !important;
 }
 
-/* Top Shelf Hero (Home Page) */
-#arch-gt-hero {
-  position: relative;
-  width: calc(100% - 32px);
-  max-width: 1640px;
-  height: clamp(280px, 44vh, 460px);
-  margin: 14px auto 18px;
-  border-radius: 24px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.58), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
-  background: #0a0d16;
-  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+html.gt-on ytd-searchbox #container.ytd-searchbox,
+html.gt-on yt-searchbox .ytSearchboxComponentInputBox {
+  background: var(--gt-glass) !important;
+  border: 1px solid var(--gt-glass-border) !important;
+  border-radius: 999px 0 0 999px !important;
+  box-shadow: var(--gt-glass-rim) !important;
 }
 
-#arch-gt-hero .gt-hero-bg {
-  position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  object-fit: cover;
-  filter: saturate(1.18) brightness(0.76);
-  animation: archGtKenBurns 18s ease-in-out infinite alternate;
-  transition: opacity 0.5s ease;
+html.gt-on ytd-searchbox #search-icon-legacy,
+html.gt-on yt-searchbox .ytSearchboxComponentSearchButton {
+  background: var(--gt-glass) !important;
+  border: 1px solid var(--gt-glass-border) !important;
+  border-radius: 0 999px 999px 0 !important;
 }
 
-@keyframes archGtKenBurns {
-  0% { transform: scale(1) translate3d(0, 0, 0); }
-  100% { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); }
+html.gt-on tp-yt-app-drawer #contentContainer,
+html.gt-on ytd-mini-guide-renderer,
+html.gt-on #guide-content {
+  background: rgb(12 12 16 / 60%) !important;
+  backdrop-filter: var(--gt-blur);
 }
 
-#arch-gt-hero .gt-hero-scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(5, 6, 10, 0.92) 0%, rgba(5, 6, 10, 0.58) 44%, rgba(5, 6, 10, 0.12) 100%),
-    linear-gradient(0deg, rgba(5, 6, 10, 0.85) 0%, rgba(5, 6, 10, 0) 50%);
+html.gt-on ytd-guide-entry-renderer tp-yt-paper-item,
+html.gt-on ytd-mini-guide-entry-renderer {
+  border-radius: 12px !important;
 }
 
-#arch-gt-hero .gt-hero-content {
-  position: relative;
-  z-index: 2;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 28px 34px 32px;
-  max-width: 680px;
+html.gt-on yt-chip-cloud-chip-renderer,
+html.gt-on chip-shape > button {
+  border-radius: 999px !important;
+  border: 1px solid var(--gt-glass-border) !important;
+  background: var(--gt-glass) !important;
+  backdrop-filter: var(--gt-blur);
+  transition:
+    background 0.2s var(--gt-ease),
+    transform 0.2s var(--gt-ease);
 }
 
-#arch-gt-hero .gt-hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  padding: 4px 10px;
-  margin-bottom: 10px;
+html.gt-on yt-chip-cloud-chip-renderer[selected],
+html.gt-on chip-shape > button[aria-selected='true'] {
+  background: #f2f2f7 !important;
+  color: #000 !important;
+}
+
+html.gt-on #chips-wrapper.ytd-feed-filter-chip-bar-renderer,
+html.gt-on ytd-feed-filter-chip-bar-renderer {
+  background: transparent !important;
+}
+
+html.gt-on tp-yt-iron-dropdown ytd-menu-popup-renderer,
+html.gt-on ytd-multi-page-menu-renderer,
+html.gt-on yt-sheet-view-model,
+html.gt-on tp-yt-paper-dialog {
+  background: rgb(34 34 40 / 78%) !important;
+  backdrop-filter: var(--gt-blur);
+  border: 1px solid var(--gt-glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--gt-shadow), var(--gt-glass-rim) !important;
+}
+
+/* ── Thumbnails and cards on native pages ─────────────────────────────────── */
+html.gt-on ytd-thumbnail a#thumbnail,
+html.gt-on ytd-thumbnail,
+html.gt-on ytd-playlist-thumbnail,
+html.gt-on yt-thumbnail-view-model,
+html.gt-on .yt-lockup-view-model__content-image,
+html.gt-on ytd-rich-grid-media ytd-thumbnail,
+html.gt-on ytd-thumbnail yt-image img {
+  border-radius: var(--gt-radius) !important;
+}
+
+html.gt-on ytd-rich-item-renderer,
+html.gt-on ytd-video-renderer,
+html.gt-on ytd-grid-video-renderer,
+html.gt-on yt-lockup-view-model {
+  transition: transform 0.35s var(--gt-ease);
+}
+
+html.gt-on ytd-rich-item-renderer:hover,
+html.gt-on ytd-grid-video-renderer:hover {
+  transform: translateY(-3px);
+}
+
+html.gt-on #video-title,
+html.gt-on .yt-lockup-metadata-view-model__title {
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+}
+
+/* Rounded, glassy pill buttons (like / subscribe / share). */
+html.gt-on yt-button-shape button,
+html.gt-on ytd-button-renderer button,
+html.gt-on tp-yt-paper-button {
+  border-radius: 999px !important;
+}
+
+html.gt-on .yt-spec-button-shape-next--filled.yt-spec-button-shape-next--mono,
+html.gt-on .ytSpecButtonShapeNextFilled.ytSpecButtonShapeNextMono {
+  color: #0f0f0f !important;
+  background: #f5f5f7 !important;
+}
+
+html.gt-on yt-button-shape .yt-spec-button-shape-next--tonal,
+html.gt-on yt-button-shape .ytSpecButtonShapeNextTonal {
+  background: var(--gt-glass) !important;
+  border: 1px solid var(--gt-glass-border);
+  backdrop-filter: var(--gt-blur);
+}
+
+html.gt-on ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+
+html.gt-on ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #f8fafc;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  background: rgb(255 255 255 / 18%) padding-box;
 }
 
-#arch-gt-hero .gt-hero-title {
-  margin: 0 0 8px;
-  font-size: clamp(22px, 3vw, 36px);
-  line-height: 1.16;
-  font-weight: 800;
-  color: #fff;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+/* ── Shared GlassTube components ──────────────────────────────────────────── */
+.gt-icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex: none;
 }
 
-#arch-gt-hero .gt-hero-meta {
-  font-size: 13.5px;
-  color: rgba(241, 245, 249, 0.85);
-  margin-bottom: 16px;
+.gt-glass {
+  background: var(--gt-glass);
+  backdrop-filter: var(--gt-blur);
+  border: 1px solid var(--gt-glass-border);
+  box-shadow: var(--gt-glass-rim);
 }
 
-#arch-gt-hero .gt-hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-#arch-gt-hero .gt-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  transition: transform 0.15s ease, background 0.15s ease;
-  text-decoration: none;
-}
-
-#arch-gt-hero .gt-btn:hover {
-  transform: scale(1.04);
-}
-
-#arch-gt-hero .gt-btn-play {
-  background: rgba(255, 255, 255, 0.94);
-  color: #0b0e14;
-  border-color: #fff;
-}
-
-#arch-gt-hero .gt-btn-glass {
-  background: rgba(20, 24, 36, 0.55);
-  color: #fff;
-  backdrop-filter: blur(18px);
-}
-
-#arch-gt-hero .gt-hero-nav {
-  position: absolute;
-  right: 24px;
-  bottom: 24px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-#arch-gt-hero .gt-dots {
-  display: flex;
-  gap: 6px;
-}
-
-#arch-gt-hero .gt-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.35);
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: width 0.2s ease, background 0.2s ease;
-}
-
-#arch-gt-hero .gt-dot.on {
-  width: 24px;
-  background: #fff;
-}
-
-#arch-gt-hero .gt-arrow {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(15, 19, 28, 0.58);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
+.gt-btn {
+  all: unset;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-#arch-gt-hero .gt-arrow:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* Liquid Glass Watch Capsule */
-#arch-gt-capsule {
-  position: absolute;
-  left: 50%;
-  bottom: 62px;
-  transform: translateX(-50%) translateY(8px);
-  z-index: 60;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
+  gap: 10px;
+  height: 52px;
+  padding: 0 28px;
   border-radius: 999px;
-  background: rgba(14, 18, 28, 0.62);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.24) inset;
+  font: 600 17px/1 var(--gt-font);
+  letter-spacing: -0.01em;
+  color: var(--gt-text);
+  background: var(--gt-glass);
+  backdrop-filter: var(--gt-blur);
+  border: 1px solid var(--gt-glass-border);
+  box-shadow: var(--gt-glass-rim);
+  cursor: pointer;
+  transition:
+    transform 0.3s var(--gt-spring),
+    background 0.2s var(--gt-ease),
+    color 0.2s var(--gt-ease),
+    box-shadow 0.3s var(--gt-ease);
+}
+
+.gt-btn .gt-icon {
+  font-size: 20px;
+}
+
+.gt-btn:hover,
+.gt-btn:focus-visible {
+  transform: scale(1.06);
+  background: #f5f5f7;
+  color: #000;
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 60%);
+}
+
+.gt-btn.gt-btn-primary {
+  background: #f5f5f7;
+  color: #000;
+  border-color: transparent;
+}
+
+.gt-btn.gt-btn-primary:hover,
+.gt-btn.gt-btn-primary:focus-visible {
+  background: #fff;
+}
+
+.gt-btn.gt-btn-round {
+  width: 52px;
+  padding: 0;
+}
+
+.gt-btn:active {
+  transform: scale(0.97);
+}
+
+/* Floating tvOS-style sidebar (shared by the home layer). */
+.gt-sidebar {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 62px;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 31px;
+  transform: translateY(-50%);
+  background: rgb(40 40 48 / 38%);
+  backdrop-filter: var(--gt-blur);
+  border: 1px solid var(--gt-glass-border);
+  box-shadow: var(--gt-shadow), var(--gt-glass-rim);
+  transition:
+    width 0.45s var(--gt-spring),
+    background 0.3s var(--gt-ease);
+}
+
+.gt-sidebar:hover,
+.gt-sidebar:focus-within {
+  width: 246px;
+  background: rgb(44 44 52 / 62%);
+}
+
+.gt-sidebar-sep {
+  height: 1px;
+  margin: 6px 10px;
+  background: rgb(255 255 255 / 10%);
+}
+
+.gt-side-item {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+  width: 100%;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: 22px;
+  color: var(--gt-text-2);
+  font: 600 16px/1 var(--gt-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--gt-ease),
+    color 0.2s var(--gt-ease),
+    transform 0.25s var(--gt-spring);
+}
+
+.gt-side-item .gt-icon {
+  font-size: 22px;
+}
+
+.gt-side-item span {
+  opacity: 0;
+  transition: opacity 0.25s var(--gt-ease);
+}
+
+.gt-sidebar:hover .gt-side-item span,
+.gt-sidebar:focus-within .gt-side-item span {
+  opacity: 1;
+}
+
+.gt-side-item:hover,
+.gt-side-item:focus-visible {
+  color: #000;
+  background: #f5f5f7;
+}
+
+.gt-side-item[aria-current='page'] {
+  color: var(--gt-text);
+  background: rgb(255 255 255 / 14%);
+}
+
+.gt-side-item[aria-current='page']:hover,
+.gt-side-item[aria-current='page']:focus-visible {
+  color: #000;
+  background: #f5f5f7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.gt-on {
+    --gt-focus-scale: 1.03;
+  }
+
+  html.gt-on *,
+  html.gt-on *::before,
+  html.gt-on *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Reduce Transparency: every glass surface becomes solid ──────────────── */
+html.gt-on.gt-solid
+  :is(
+    .gt-glass,
+    .gt-sidebar,
+    .gt-btn:not(.gt-btn-primary),
+    .gt-cgroup,
+    .gt-menu,
+    .gt-glyph,
+    .gt-row-nav,
+    .gt-tabs,
+    .gt-chip,
+    .gt-pill,
+    .gt-watch-nav,
+    .gt-search-field,
+    .gt-preview-time,
+    .gt-progress
+  ) {
+  background: #2c2c32 !important;
+  backdrop-filter: none !important;
+}
+
+html.gt-on.gt-solid .gt-sidebar:is(:hover, :focus-within) {
+  background: #34343b !important;
+}
+
+html.gt-on.gt-solid .gt-badge {
+  background: #1c1c20 !important;
+  backdrop-filter: none !important;
+}
+
+html.gt-on.gt-solid .gt-badge.gt-badge-live {
+  background: var(--gt-live) !important;
+}
+
+html.gt-on.gt-solid .gt-layer.gt-search {
+  background: var(--gt-bg);
+  backdrop-filter: none;
+}
+
+html.gt-on.gt-solid
+  :is(#masthead-container.ytd-app, tp-yt-app-drawer #contentContainer, .ytp-popup) {
+  background: #16161a !important;
+  backdrop-filter: none !important;
+}
+
+html.gt-on.gt-solid .gt-ctl-scrim {
+  background: linear-gradient(0deg, rgb(0 0 0 / 92%), rgb(0 0 0 / 70%) 45%, transparent);
+}
+
+
+/* === styles/home.css === */
+/*
+ * GlassTube — home (Top Shelf + shelves), shared cards/rows and the search surface.
+ */
+
+html.gt-home-active,
+html.gt-home-active body {
+  overflow: hidden !important;
+}
+
+/* YouTube's own home keeps running underneath so its infinite feed still pages in. */
+html.gt-home-active ytd-browse[page-subtype='home'] {
+  visibility: hidden;
+}
+
+html.gt-on ytd-popup-container {
+  position: relative;
+  z-index: 2400;
+}
+
+.gt-layer {
+  --gt-left: max(var(--gt-gutter), 108px);
+  --gt-right: var(--gt-gutter);
+
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  color: var(--gt-text);
+  font-family: var(--gt-font);
+  background: var(--gt-bg);
+  scrollbar-width: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gt-layer::-webkit-scrollbar {
+  display: none;
+}
+
+.gt-layer :focus {
+  outline: none;
+}
+
+.gt-layer .gt-sidebar {
+  position: fixed;
+}
+
+/* ── Ambient backdrop ──────────────────────────────────────────────────────── */
+.gt-ambient {
+  position: fixed;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.gt-ambient img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: blur(90px) saturate(160%);
+  transform: scale(1.2);
+  transition: opacity 1.4s var(--gt-ease);
+}
+
+.gt-ambient img.gt-img-ready {
+  opacity: 0.32;
+}
+
+/* ── Top Shelf hero ────────────────────────────────────────────────────────── */
+.gt-hero {
+  --gt-hero-shift: 0px;
+  --gt-hero-fade: 1;
+
+  position: relative;
+  z-index: 1;
+  height: clamp(520px, 84vh, 1100px);
+  overflow: hidden;
+}
+
+.gt-hero-slides {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  opacity: var(--gt-hero-fade);
+  transform: translate3d(0, var(--gt-hero-shift), 0);
+  will-change: transform, opacity;
+}
+
+.gt-hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.1s var(--gt-ease);
+}
+
+.gt-hero-slide.is-active {
+  opacity: 1;
+}
+
+.gt-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.08);
+  transition: transform 12s linear;
+}
+
+.gt-hero-slide.is-active .gt-hero-img {
+  transform: scale(1);
+}
+
+.gt-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 78%) 0%, rgb(0 0 0 / 45%) 38%, transparent 70%),
+    linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, transparent 18%);
+  mask-image: linear-gradient(180deg, #000 50%, transparent 100%);
+}
+
+.gt-hero-content {
+  position: absolute;
+  bottom: clamp(120px, 20vh, 240px);
+  left: var(--gt-left);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: min(46vw, 760px);
+  animation: gt-rise 0.7s var(--gt-ease) both;
+}
+
+.gt-hero-eyebrow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--gt-text);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 60%);
+}
+
+.gt-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 25%);
+}
+
+.gt-hero-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(34px, 3.7vw, 68px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  text-shadow: 0 2px 30px rgb(0 0 0 / 50%);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.gt-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--gt-text-2);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.gt-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--gt-text);
+  font-size: 13px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 16%);
+  backdrop-filter: var(--gt-blur);
+}
+
+.gt-hero-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.gt-hero-dots {
+  position: absolute;
+  right: var(--gt-right);
+  bottom: clamp(120px, 20vh, 240px);
+  display: flex;
+  gap: 8px;
+}
+
+.gt-hero-dot {
+  all: unset;
+  position: relative;
+  width: 8px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 35%);
+  cursor: pointer;
+  transition:
+    width 0.45s var(--gt-spring),
+    background 0.3s var(--gt-ease);
+}
+
+.gt-hero-dot.is-active {
+  width: 34px;
+  background: rgb(255 255 255 / 35%);
+}
+
+.gt-hero-dot i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.gt-hero-dot.is-active i {
+  transform: scaleX(1);
+}
+
+.gt-hero.gt-rotating .gt-hero-dot.is-active i {
+  animation: gt-fill var(--gt-hero-interval, 9s) linear both;
+}
+
+.gt-hero:hover .gt-hero-dot.is-active i,
+.gt-hero:focus-within .gt-hero-dot.is-active i {
+  animation-play-state: paused;
+}
+
+.gt-hero.gt-hero-empty {
+  height: 30vh;
+}
+
+@keyframes gt-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes gt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Shelves ───────────────────────────────────────────────────────────────── */
+.gt-rows-wrap {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(-150px, -12vh, -60px);
+}
+
+.gt-row {
+  position: relative;
+  margin-bottom: clamp(8px, 1.4vw, 28px);
+  animation: gt-rise 0.6s var(--gt-ease) both;
+}
+
+.gt-row-head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 0 var(--gt-right) 0 var(--gt-left);
+}
+
+.gt-row-title {
+  all: unset;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--gt-text);
+  font-size: clamp(19px, 1.45vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+a.gt-row-title {
+  cursor: pointer;
+}
+
+.gt-row-title .gt-chev {
+  font-size: 0.8em;
+  opacity: 0.4;
+  transition:
+    transform 0.25s var(--gt-ease),
+    opacity 0.25s var(--gt-ease);
+}
+
+a.gt-row-title:hover .gt-chev,
+a.gt-row-title:focus-visible .gt-chev {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+a.gt-row-title:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.gt-row-subtitle {
+  color: var(--gt-text-3);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.gt-row-viewport {
+  position: relative;
+}
+
+.gt-row-track {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(18px, 1.6vw, 34px);
+  padding: 22px var(--gt-right) 26px var(--gt-left);
+  overflow: auto hidden;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gt-left) var(--gt-right);
+  scrollbar-width: none;
+}
+
+.gt-row-track::-webkit-scrollbar {
+  display: none;
+}
+
+.gt-row-nav {
+  all: unset;
+  position: absolute;
+  top: 22px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: calc(var(--gt-art-h, 11vw) / 2 - 24px);
+  border-radius: 50%;
+  color: var(--gt-text);
+  font-size: 20px;
+  background: var(--gt-glass-strong);
+  backdrop-filter: var(--gt-blur);
+  border: 1px solid var(--gt-glass-border);
+  box-shadow: var(--gt-shadow), var(--gt-glass-rim);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  transition:
+    opacity 0.25s var(--gt-ease),
+    transform 0.3s var(--gt-spring);
 }
 
-#arch-gt-capsule.show {
+.gt-row-nav.gt-prev {
+  left: calc(var(--gt-left) - 64px);
+}
+
+.gt-row-nav.gt-next {
+  right: 16px;
+}
+
+.gt-row-nav:hover {
+  transform: scale(1.1);
+}
+
+.gt-row.gt-can-prev:hover .gt-prev,
+.gt-row.gt-can-next:hover .gt-next {
   opacity: 1;
   pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
 }
 
-#arch-gt-capsule button {
-  background: transparent;
-  border: 1px solid transparent;
-  color: #f8fafc;
+.gt-row[data-variant='short'] {
+  --gt-art-h: calc(clamp(150px, 11.5vw, 230px) * 16 / 9);
+}
+
+.gt-row[data-variant='channel'] {
+  --gt-art-h: clamp(130px, 9.5vw, 180px);
+}
+
+.gt-row[data-variant='standard'] {
+  --gt-art-h: calc(clamp(240px, 19.5vw, 420px) * 9 / 16);
+}
+
+/* ── Cards ─────────────────────────────────────────────────────────────────── */
+.gt-card {
+  --gt-card-w: clamp(240px, 19.5vw, 420px);
+
+  position: relative;
+  flex: none;
+  width: var(--gt-card-w);
+  color: inherit;
+  text-decoration: none;
+  scroll-snap-align: start;
+  outline: none;
+}
+
+.gt-card-short {
+  --gt-card-w: clamp(150px, 11.5vw, 230px);
+}
+
+.gt-card-channel {
+  --gt-card-w: clamp(130px, 9.5vw, 180px);
+
+  text-align: center;
+}
+
+.gt-card-art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--gt-radius);
+  background: linear-gradient(135deg, #1d1d24, #121218);
+  box-shadow: 0 12px 26px -16px rgb(0 0 0 / 90%);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1);
+  transition:
+    transform 0.5s var(--gt-spring),
+    box-shadow 0.4s var(--gt-ease);
+}
+
+.gt-card-short .gt-card-art {
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+}
+
+.gt-card-channel .gt-card-art {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.gt-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s var(--gt-ease);
+}
+
+.gt-card-art img.gt-img-ready {
+  opacity: 1;
+}
+
+.gt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 0%),
+    rgb(255 255 255 / 38%),
+    rgb(255 255 255 / 6%) 40%,
+    transparent 65%
+  );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+  opacity: 0;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  transition: opacity 0.35s var(--gt-ease);
+}
+
+.gt-card:focus-visible,
+.gt-surface:not(.gt-kbd) .gt-card:hover {
+  z-index: 2;
+}
+
+.gt-card:focus-visible .gt-card-art,
+.gt-surface:not(.gt-kbd) .gt-card:hover .gt-card-art {
+  box-shadow:
+    0 34px 60px -20px rgb(0 0 0 / 90%),
+    0 0 0 1px rgb(255 255 255 / 10%);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    scale(var(--gt-focus-scale));
+}
+
+.gt-card:focus-visible .gt-glare,
+.gt-surface:not(.gt-kbd) .gt-card:hover .gt-glare {
+  opacity: 1;
+}
+
+.gt-card-current .gt-card-art {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.gt-badge {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  color: #fff;
   font-size: 12px;
   font-weight: 700;
-  padding: 6px 10px;
+  letter-spacing: 0.01em;
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(12px);
+}
+
+.gt-hero-meta .gt-badge {
+  position: static;
+}
+
+.gt-badge-live {
+  right: auto;
+  left: 9px;
+  background: var(--gt-live);
+}
+
+.gt-card-art:has(.gt-progress) .gt-badge {
+  bottom: 20px;
+}
+
+.gt-progress {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  height: 4px;
+  overflow: hidden;
   border-radius: 999px;
-  cursor: pointer;
+  background: rgb(255 255 255 / 30%);
+  backdrop-filter: blur(8px);
+}
+
+.gt-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+
+.gt-card-info {
+  padding: 14px 2px 0;
+  transition: transform 0.5s var(--gt-spring);
+}
+
+.gt-card:focus-visible .gt-card-info,
+.gt-surface:not(.gt-kbd) .gt-card:hover .gt-card-info {
+  transform: translateY(calc((var(--gt-focus-scale) - 1) * 50%));
+}
+
+.gt-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--gt-text-2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  transition: color 0.25s var(--gt-ease);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gt-card:focus-visible .gt-card-title,
+.gt-surface:not(.gt-kbd) .gt-card:hover .gt-card-title {
+  color: var(--gt-text);
+}
+
+.gt-card-sub {
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--gt-text-3);
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  text-overflow: ellipsis;
 }
 
-#arch-gt-capsule button:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.22);
+.gt-card-short .gt-card-title {
+  -webkit-line-clamp: 2;
 }
 
-#arch-gt-host {
-  all: initial;
+/* ── Misc ──────────────────────────────────────────────────────────────────── */
+.gt-empty-note {
+  max-width: 760px;
+  margin: 0 var(--gt-right) 10px var(--gt-left);
+  padding: 16px 20px;
+  border-radius: 18px;
+  color: var(--gt-text-2);
+  font-size: 15px;
+}
+
+.gt-empty-note strong {
+  color: var(--gt-text);
+}
+
+.gt-empty-note[hidden] {
+  display: none;
+}
+
+.gt-link {
+  all: unset;
+  margin-left: 10px;
+  color: var(--gt-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.gt-sentinel {
+  height: 1px;
+}
+
+.gt-home-foot {
+  position: relative;
+  z-index: 2;
+  padding: 30px 0 50px;
+  color: var(--gt-text-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+.gt-return-pill {
+  all: unset;
   position: fixed;
-  top: 64px;
-  right: 16px;
-  z-index: 2147483647;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2100;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 50px;
+  padding: 0 22px 0 12px;
+  border-radius: 999px;
+  color: #000;
+  font: 700 15px/1 var(--gt-font);
+  background: #f5f5f7 !important;
+  border: none !important;
+  box-shadow:
+    0 18px 40px -10px rgb(0 0 0 / 75%),
+    0 0 0 1px rgb(255 255 255 / 40%) !important;
+  cursor: pointer;
+  transition: transform 0.3s var(--gt-spring);
+}
+
+.gt-return-pill img {
+  width: 26px;
+  height: 26px;
+}
+
+.gt-return-pill:hover {
+  transform: scale(1.05);
+}
+
+/* ── Search ────────────────────────────────────────────────────────────────── */
+.gt-layer.gt-search {
+  --gt-left: var(--gt-gutter);
+
+  z-index: 2200;
+  background: rgb(6 6 10 / 72%);
+  backdrop-filter: blur(50px) saturate(160%);
+  opacity: 0;
+  transition: opacity 0.25s var(--gt-ease);
+}
+
+.gt-solid .gt-layer.gt-search {
+  background: var(--gt-bg);
+}
+
+.gt-layer.gt-search.gt-open {
+  opacity: 1;
+}
+
+.gt-search-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  padding: 44px var(--gt-right) 18px var(--gt-left);
+  background: linear-gradient(180deg, rgb(6 6 10 / 85%), transparent);
+}
+
+.gt-search-field {
+  display: flex;
+  flex: 0 1 900px;
+  gap: 16px;
+  align-items: center;
+  height: 68px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 24px;
+  background: var(--gt-glass);
+  backdrop-filter: var(--gt-blur);
+  border: 1px solid var(--gt-glass-border);
+  box-shadow: var(--gt-shadow), var(--gt-glass-rim);
+  transform: translateY(-10px) scale(0.98);
+  transition: transform 0.4s var(--gt-spring);
+}
+
+.gt-open .gt-search-field {
+  transform: none;
+}
+
+.gt-search-field .gt-icon {
+  color: var(--gt-text-2);
+}
+
+.gt-search-input {
+  all: unset;
+  flex: 1;
+  color: var(--gt-text);
+  font: 600 26px/1.2 var(--gt-font);
+  letter-spacing: -0.01em;
+}
+
+.gt-search-input::placeholder {
+  color: var(--gt-text-3);
+}
+
+.gt-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.gt-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgb(255 255 255 / 20%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.gt-searching .gt-spinner {
+  opacity: 1;
+  animation: gt-spin 0.8s linear infinite;
+}
+
+@keyframes gt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gt-search-body {
+  padding: 16px 0 50px;
+}
+
+.gt-search-recent {
+  padding: 10px 0 30px;
+}
+
+.gt-search-recent[hidden] {
+  display: none;
+}
+
+.gt-search-recent .gt-link {
+  color: var(--gt-text-2);
+  font-size: 15px;
+}
+
+.gt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px var(--gt-right) 0 var(--gt-left);
+}
+
+.gt-chip {
+  all: unset;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--gt-text);
+  font: 600 15px/1 var(--gt-font);
+  background: var(--gt-glass);
+  border: 1px solid var(--gt-glass-border);
+  box-shadow: var(--gt-glass-rim);
+  cursor: pointer;
+  transition:
+    transform 0.3s var(--gt-spring),
+    background 0.2s,
+    color 0.2s;
+}
+
+.gt-chip .gt-icon {
+  font-size: 16px;
+  opacity: 0.6;
+}
+
+.gt-chip:hover,
+.gt-chip:focus-visible {
+  color: #000;
+  background: #f5f5f7;
+  transform: scale(1.05);
+}
+
+.gt-empty,
+.gt-search-hint {
+  margin: 0;
+  padding: 40px var(--gt-gutter);
+  color: var(--gt-text-2);
+  font-size: 17px;
+  text-align: center;
+}
+
+.gt-search-hint {
+  padding-top: 20px;
+  color: var(--gt-text-3);
+  font-size: 13px;
+}
+
+/* ── Calm Top Shelf: soothing gradient + framed poster instead of full-bleed art ── */
+.gt-hero-calm {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 90% at 78% 40%, var(--gt-calm-b), transparent 70%),
+    radial-gradient(60% 80% at 15% 85%, var(--gt-calm-a), transparent 75%),
+    linear-gradient(160deg, var(--gt-calm-a), var(--gt-calm-c));
+}
+
+.gt-hero-poster {
+  position: absolute;
+  top: 50%;
+  right: max(var(--gt-right), 4vw);
+  width: min(46vw, 860px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow:
+    0 50px 100px -30px rgb(0 0 0 / 80%),
+    0 0 0 1px rgb(255 255 255 / 14%);
+  transform: translateY(-58%);
+}
+
+.gt-hero-poster .gt-hero-img {
+  transform: none;
+}
+
+.gt-hero-poster .gt-glare {
+  opacity: 0.6;
+}
+
+.gt-hero.gt-hero-calm-mode .gt-hero-content {
+  max-width: min(40vw, 640px);
+}
+
+.gt-hero.gt-hero-calm-mode .gt-hero-scrim {
+  background: linear-gradient(90deg, rgb(0 0 0 / 35%) 0%, transparent 45%);
+}
+
+.gt-ambient-calm {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 70% at 70% 20%, var(--gt-calm-b), transparent 70%),
+    linear-gradient(180deg, var(--gt-calm-a), var(--gt-bg) 80%);
+  opacity: 0.45;
+  transition: background 1.2s var(--gt-ease);
+}
+
+
+/* === styles/browse.css === */
+/*
+ * GlassTube — browse pages (channels, playlists, library, feeds, search, hubs) and Shorts.
+ */
+
+html.gt-browse-active,
+html.gt-browse-active body {
+  overflow: hidden !important;
+}
+
+html.gt-browse-active ytd-page-manager > :is(ytd-browse, ytd-search):not([hidden]) {
+  visibility: hidden;
+}
+
+.gt-browse .gt-page {
+  position: relative;
+  z-index: 1;
+  min-height: 60vh;
+}
+
+.gt-page-head {
+  position: relative;
+  padding: 0 var(--gt-right) 0 var(--gt-left);
+  animation: gt-rise 0.6s var(--gt-ease) both;
+}
+
+.gt-page-title {
+  margin: 0;
+  font-size: clamp(34px, 3.4vw, 62px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+  text-shadow: 0 2px 30px rgb(0 0 0 / 40%);
+}
+
+.gt-page-sub {
+  margin: 8px 0 0;
+  color: var(--gt-text-2);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.gt-page-desc {
+  display: -webkit-box;
+  max-width: 760px;
+  margin: 10px 0 0;
+  overflow: hidden;
+  color: var(--gt-text-2);
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gt-page-desc.is-open {
+  display: block;
+  max-height: 40vh;
+  overflow-y: auto;
+  -webkit-line-clamp: unset;
+}
+
+.gt-desc-toggle {
+  all: unset;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 6px;
+  color: var(--gt-text);
+  font: 600 14px/1.4 var(--gt-font);
+  cursor: pointer;
+}
+
+.gt-desc-toggle[hidden] {
+  display: none;
+}
+
+.gt-desc-toggle:hover,
+.gt-desc-toggle:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gt-desc-toggle .gt-icon {
+  font-size: 12px;
+  transition: transform 0.25s var(--gt-ease);
+}
+
+.gt-desc-toggle[aria-expanded='true'] .gt-icon {
+  transform: rotate(180deg);
+}
+
+.gt-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.gt-page-actions:empty {
+  display: none;
+}
+
+.gt-subscribe[hidden] {
+  display: none;
+}
+
+.gt-eyebrow {
+  margin-bottom: 8px;
+  color: var(--gt-text-3);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Channel */
+.gt-channel-head {
+  padding: 0;
+}
+
+.gt-channel-banner {
+  height: clamp(150px, 21vw, 340px);
+  overflow: hidden;
+  background: linear-gradient(135deg, rgb(60 70 110 / 50%), rgb(20 20 30 / 60%));
+  mask-image: linear-gradient(180deg, #000 40%, transparent 100%);
+}
+
+.gt-channel-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s var(--gt-ease);
+}
+
+.gt-channel-banner img.gt-img-ready {
+  opacity: 1;
+}
+
+.gt-channel-id {
+  position: relative;
+  display: flex;
+  gap: clamp(20px, 2.4vw, 40px);
+  align-items: flex-end;
+  margin-top: clamp(-90px, -5vw, -50px);
+  padding: 0 var(--gt-right) 0 var(--gt-left);
+}
+
+.gt-channel-avatar {
+  flex: none;
+  width: clamp(96px, 9vw, 150px);
+  height: clamp(96px, 9vw, 150px);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px rgb(255 255 255 / 14%),
+    0 24px 50px -16px rgb(0 0 0 / 80%);
+}
+
+.gt-channel-text {
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+/* Playlist collection */
+.gt-collection-head {
+  display: grid;
+  grid-template-columns: minmax(260px, 32vw) 1fr;
+  gap: clamp(28px, 3.4vw, 60px);
+  align-items: end;
+  padding-top: clamp(70px, 9vh, 120px);
+}
+
+.gt-collection-art {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #15151b;
+  box-shadow:
+    0 -10px 0 -5px rgb(255 255 255 / 20%),
+    0 -20px 0 -10px rgb(255 255 255 / 9%),
+    0 40px 80px -30px rgb(0 0 0 / 90%);
+}
+
+.gt-collection-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Feeds / search / hubs */
+.gt-simple-head {
+  padding-top: clamp(70px, 10vh, 130px);
+}
+
+/* Tabs */
+.gt-tabs {
+  position: sticky;
+  top: 16px;
+  z-index: 4;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 28px var(--gt-right) 6px var(--gt-left);
+  padding: 5px;
+  border-radius: 999px;
+}
+
+.gt-tab {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  color: var(--gt-text-2);
+  font: 600 15px/1 var(--gt-font);
+  cursor: pointer;
+  transition:
+    background 0.2s var(--gt-ease),
+    color 0.2s var(--gt-ease),
+    transform 0.3s var(--gt-spring);
+}
+
+.gt-tab:hover,
+.gt-tab:focus-visible {
+  color: var(--gt-text);
+  background: rgb(255 255 255 / 14%);
+}
+
+.gt-tab[aria-current='page'] {
+  color: #000;
+  background: #f5f5f7;
+}
+
+/* Sections */
+.gt-sections {
+  padding-top: 18px;
+}
+
+.gt-browse[data-kind='channel'] .gt-sections,
+.gt-browse[data-kind='playlist'] .gt-sections {
+  padding-top: 26px;
+}
+
+.gt-grid-section {
+  padding: 8px var(--gt-right) 30px var(--gt-left);
+  animation: gt-rise 0.6s var(--gt-ease) both;
+}
+
+.gt-grid-section .gt-row-head {
+  padding: 0;
+}
+
+.gt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(220px, 17vw, 340px), 1fr));
+  gap: clamp(26px, 2.6vw, 48px) clamp(18px, 1.6vw, 32px);
+  padding-top: 20px;
+}
+
+.gt-grid[data-variant='short'] {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 11vw, 220px), 1fr));
+}
+
+.gt-grid[data-variant='channel'] {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 9vw, 180px), 1fr));
+}
+
+.gt-grid .gt-card {
+  width: auto;
+}
+
+/* Playlist cards read as a stack of artwork. */
+.gt-card-playlist {
+  padding-top: 12px;
+}
+
+.gt-card-playlist .gt-card-art {
+  box-shadow:
+    0 -7px 0 -4px rgb(255 255 255 / 22%),
+    0 -13px 0 -8px rgb(255 255 255 / 10%),
+    0 12px 26px -16px rgb(0 0 0 / 90%);
+}
+
+.gt-badge .gt-icon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+/* Channel trailer */
+.gt-featured {
+  display: grid;
+  grid-template-columns: minmax(300px, 40vw) 1fr;
+  gap: clamp(24px, 3vw, 56px);
+  align-items: center;
+  padding: 16px var(--gt-right) 30px var(--gt-left);
+}
+
+.gt-featured .gt-card {
+  width: auto;
+}
+
+.gt-featured .gt-card-info {
+  display: none;
+}
+
+.gt-featured-title {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.gt-featured .gt-btn {
+  margin-top: 20px;
+}
+
+/* Episode list (playlists) */
+.gt-episodes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 1500px;
+  padding: 0 var(--gt-right) 30px calc(var(--gt-left) - 16px);
+}
+
+.gt-episode {
+  display: grid;
+  grid-template-columns: 40px clamp(180px, 15vw, 280px) 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 22px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  transition:
+    background 0.25s var(--gt-ease),
+    transform 0.4s var(--gt-spring);
+}
+
+.gt-episode:focus-visible,
+.gt-surface:not(.gt-kbd) .gt-episode:hover {
+  background: rgb(255 255 255 / 8%);
+  transform: scale(1.01);
+}
+
+.gt-episode:focus-visible .gt-glare,
+.gt-surface:not(.gt-kbd) .gt-episode:hover .gt-glare {
+  opacity: 1;
+}
+
+.gt-ep-index {
+  color: var(--gt-text-3);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.gt-ep-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ── Shorts ────────────────────────────────────────────────────────────────── */
+html.gt-shorts-active ytd-app {
+  --ytd-masthead-height: 0px !important;
+
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+html.gt-shorts-active body {
+  background: var(--gt-bg) !important;
+}
+
+html.gt-shorts-active #masthead-container.ytd-app {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-110%);
+}
+
+html.gt-shorts-active ytd-page-manager#page-manager {
+  margin-top: 0 !important;
+  margin-left: 0 !important;
+}
+
+/* GlassTube draws its own ambient glow behind Shorts. */
+html.gt-shorts-active
+  ytd-shorts
+  :is(#shorts-cinematic-container, #cinematic-container, [id^='cinematic-shorts']) {
+  display: none !important;
+}
+
+/* The Shorts page is sized for YouTube's masthead; with it hidden, fill the whole viewport. */
+html.gt-shorts-active ytd-shorts {
+  box-sizing: border-box;
+  top: 0 !important;
+  height: 100vh !important;
+  margin-top: 0 !important;
+  padding-top: 24px;
+}
+
+html.gt-shorts-active ytd-shorts :is(#shorts-container, #shorts-panel-container) {
+  height: 100% !important;
+  max-height: none !important;
+}
+
+html.gt-shorts-active tp-yt-app-drawer,
+html.gt-shorts-active ytd-mini-guide-renderer {
+  display: none !important;
+}
+
+html.gt-shorts-active ytd-shorts,
+html.gt-shorts-active ytd-shorts #shorts-container,
+html.gt-shorts-active ytd-shorts #shorts-inner-container {
+  background: transparent !important;
+}
+
+html.gt-shorts-active
+  ytd-shorts
+  :is(#shorts-player, .reel-video-in-sequence-new, #player-container) {
+  overflow: hidden;
+  border-radius: 28px !important;
+}
+
+html.gt-shorts-active ytd-reel-video-renderer #shorts-player,
+html.gt-shorts-active ytd-reel-video-renderer .player-container {
+  box-shadow:
+    0 50px 100px -30px rgb(0 0 0 / 90%),
+    0 0 0 1px rgb(255 255 255 / 8%) !important;
+}
+
+html.gt-shorts-active reel-action-bar-view-model button,
+html.gt-shorts-active ytd-shorts .navigation-button button,
+html.gt-shorts-active ytd-reel-video-renderer #actions button {
+  border: 1px solid var(--gt-glass-border) !important;
+  background: var(--gt-glass) !important;
+  backdrop-filter: var(--gt-blur);
+  box-shadow: var(--gt-glass-rim) !important;
+  transition: transform 0.3s var(--gt-spring) !important;
+}
+
+html.gt-shorts-active reel-action-bar-view-model button:hover,
+html.gt-shorts-active ytd-shorts .navigation-button button:hover {
+  transform: scale(1.08);
+}
+
+#gt-shorts-stage .gt-ambient {
+  position: fixed;
+  inset: -10%;
+  z-index: 0;
+}
+
+#gt-shorts-stage .gt-ambient img {
+  position: absolute;
+  inset: 0;
+}
+
+#gt-shorts-stage .gt-ambient img.gt-img-ready {
+  opacity: 0.5;
+}
+
+#gt-shorts-stage .gt-sidebar {
+  z-index: 2050;
+}
+
+
+/* === styles/watch.css === */
+/*
+ * GlassTube — cinematic watch page and tvOS player controls.
+ */
+
+/* ── Cinematic layout ──────────────────────────────────────────────────────── */
+html.gt-watch-active ytd-app {
+  --ytd-masthead-height: 0px !important;
+}
+
+html.gt-watch-active #masthead-container.ytd-app {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-110%);
+}
+
+html.gt-watch-active ytd-page-manager#page-manager {
+  margin-top: 0 !important;
+}
+
+html.gt-watch-active ytd-watch-flexy[theater] #full-bleed-container,
+html.gt-watch-active ytd-watch-flexy[full-bleed-player] #full-bleed-container {
+  height: 100vh !important;
+  min-height: 0 !important;
+  max-height: 100vh !important;
+  background: #000 !important;
+}
+
+html.gt-watch-active ytd-watch-flexy #cinematics,
+html.gt-watch-active ytd-watch-flexy #cinematics-container {
+  display: none !important;
+}
+
+html.gt-watch-active ytd-watch-flexy #related {
+  display: none !important;
+}
+
+html.gt-watch-active
+  ytd-watch-flexy:not(:has(ytd-live-chat-frame:not([collapsed], [hide-chat-frame], [hidden])))
+  #secondary {
+  display: none !important;
+}
+
+html.gt-watch-active ytd-watch-flexy #columns {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--gt-gutter);
+}
+
+html.gt-watch-active
+  ytd-watch-flexy:not(:has(ytd-live-chat-frame:not([collapsed], [hide-chat-frame], [hidden])))
+  #primary {
+  width: 100%;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-top: 36px !important;
+}
+
+html.gt-watch-active ytd-watch-metadata #title h1 {
+  max-height: none !important;
+  -webkit-line-clamp: 3 !important;
+  font-size: clamp(26px, 2.4vw, 42px) !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.022em !important;
+}
+
+html.gt-watch-active ytd-watch-metadata #owner #avatar {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+html.gt-watch-active ytd-watch-metadata #owner ytd-channel-name {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+}
+
+html.gt-watch-active ytd-watch-metadata #description {
+  margin-top: 20px !important;
+  padding: 6px 4px !important;
+  border: 1px solid var(--gt-glass-border) !important;
+  border-radius: 22px !important;
+  background: var(--gt-glass) !important;
+  backdrop-filter: var(--gt-blur);
+  box-shadow: var(--gt-glass-rim) !important;
+}
+
+/* Comments: collapsed behind a glass button until asked for. */
+html.gt-watch-active:not(.gt-comments-open) ytd-watch-flexy #below #comments {
+  display: none !important;
+}
+
+html.gt-watch-active ytd-watch-flexy #below #comments {
+  margin-top: 14px !important;
+  padding: 8px 28px 24px !important;
+  border: 1px solid var(--gt-glass-border);
+  border-radius: 26px;
+  background: var(--gt-glass);
+  backdrop-filter: var(--gt-blur);
+  box-shadow: var(--gt-glass-rim);
+}
+
+.gt-comments-toggle {
+  margin: 4px 0 6px;
+}
+
+.gt-comments-toggle .gt-icon:last-child {
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+/* Up Next / playlist shelves under the title. */
+#gt-upnext,
+#gt-upnext-shorts {
+  --gt-left: 40px;
+  --gt-right: 40px;
+
+  margin: 26px -40px 0;
+}
+
+#gt-upnext:empty,
+#gt-upnext-shorts:empty {
+  display: none;
+}
+
+#gt-upnext .gt-row,
+#gt-upnext-shorts .gt-row {
+  margin-bottom: 0;
+}
+
+:is(#gt-upnext, #gt-upnext-shorts) .gt-row-nav.gt-prev {
+  left: 4px;
+}
+
+:is(#gt-upnext, #gt-upnext-shorts) .gt-row-nav.gt-next {
+  right: 4px;
+}
+
+/* Floating glass pill (Home / Search) — hides with the controls while watching. */
+.gt-watch-nav {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 2050;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  transition:
+    opacity 0.4s var(--gt-ease),
+    transform 0.4s var(--gt-ease);
+}
+
+html.gt-idle:not(.gt-watch-scrolled) .gt-watch-nav {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+}
+
+.gt-wnav-btn {
+  all: unset;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  color: var(--gt-text);
+  font: 600 15px/1 var(--gt-font);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.gt-wnav-btn .gt-icon {
+  font-size: 18px;
+}
+
+.gt-wnav-icon {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+}
+
+.gt-wnav-btn:hover,
+.gt-wnav-btn:focus-visible {
+  color: #000;
+  background: #f5f5f7;
+}
+
+/* ── Player: hide YouTube's chrome (kept in the DOM) ──────────────────────── */
+html.gt-controls-on
+  #movie_player:not(.ad-showing, .ad-interrupting)
+  :is(
+    .ytp-chrome-bottom,
+    .ytp-gradient-bottom,
+    .ytp-chrome-top,
+    .ytp-gradient-top,
+    .ytp-bezel,
+    .ytp-bezel-text-wrapper,
+    .ytp-tooltip,
+    .ytp-doubletap-ui-legacy
+  ) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html.gt-controls-on #movie_player:is(.ad-showing, .ad-interrupting) .gt-controls {
+  display: none;
+}
+
+html.gt-idle #movie_player {
+  cursor: none;
+}
+
+html.gt-controls-on #movie_player.gt-ctl-visible .ytp-caption-window-bottom {
+  margin-bottom: 170px !important;
+}
+
+html.gt-controls-on #movie_player .ytp-caption-window-bottom {
+  transition: margin-bottom 0.35s var(--gt-ease);
+}
+
+html.gt-controls-on .ytp-settings-menu {
+  right: clamp(20px, 4vw, 72px) !important;
+  bottom: 170px !important;
+}
+
+html.gt-on .ytp-popup {
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border-radius: 20px !important;
+  background: rgb(28 28 34 / 72%) !important;
+  backdrop-filter: blur(40px) saturate(180%) !important;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 80%) !important;
+}
+
+/* ── GlassTube controls ────────────────────────────────────────────────────── */
+.gt-controls {
+  --gt-pad: clamp(20px, 4vw, 72px);
+
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  color: #fff;
+  font-family: var(--gt-font);
+  pointer-events: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gt-ctl-scrim,
+.gt-ctl-bar {
+  opacity: 0;
+  transition:
+    opacity 0.4s var(--gt-ease),
+    transform 0.5s var(--gt-ease);
+}
+
+#movie_player.gt-ctl-visible .gt-ctl-scrim,
+#movie_player.gt-ctl-visible .gt-ctl-bar,
+.gt-controls.gt-paused .gt-ctl-scrim,
+.gt-controls.gt-paused .gt-ctl-bar {
+  opacity: 1;
+}
+
+.gt-ctl-scrim {
+  position: absolute;
+  inset: auto 0 0;
+  height: 60%;
+  background: linear-gradient(0deg, rgb(0 0 0 / 78%), rgb(0 0 0 / 38%) 45%, transparent);
+}
+
+.gt-ctl-bar {
+  position: absolute;
+  right: var(--gt-pad);
+  bottom: clamp(18px, 3.2vh, 40px);
+  left: var(--gt-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+#movie_player.gt-ctl-visible .gt-ctl-bar,
+.gt-controls.gt-paused .gt-ctl-bar {
+  transform: none;
+  pointer-events: auto;
+}
+
+.gt-ctl-head {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.gt-ctl-meta {
+  min-width: 0;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 60%);
+}
+
+.gt-ctl-channel {
+  color: rgb(235 235 245 / 70%);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gt-ctl-title {
+  margin: 4px 0 0;
+  overflow: hidden;
+  font-size: clamp(20px, 1.9vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gt-ctl-buttons {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+
+.gt-cgroup {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(70 70 80 / 42%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
+}
+
+.gt-solid .gt-cgroup {
+  background: rgb(44 44 50 / 96%);
+}
+
+.gt-cbtn {
+  all: unset;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--gt-ease),
+    color 0.2s var(--gt-ease),
+    transform 0.3s var(--gt-spring);
+}
+
+.gt-cbtn[hidden] {
+  display: none;
+}
+
+.gt-cbtn:hover,
+.gt-cbtn:focus-visible {
+  color: #000;
+  background: rgb(255 255 255 / 92%);
+  transform: scale(1.08);
+}
+
+.gt-cbtn.gt-on {
+  background: rgb(255 255 255 / 24%);
+}
+
+.gt-cbtn.gt-on:hover {
+  background: rgb(255 255 255 / 92%);
+}
+
+.gt-cbtn-play {
+  font-size: 24px;
+}
+
+.gt-cbtn-label {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.gt-cbtn-label:empty {
+  display: none;
+}
+
+.gt-cbtn:has(.gt-cbtn-label:not(:empty)) .gt-icon {
+  display: none;
+}
+
+.gt-vol {
+  width: 0;
+  height: 6px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #fff calc(var(--gt-vol, 1) * 100%),
+    rgb(255 255 255 / 28%) calc(var(--gt-vol, 1) * 100%)
+  );
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    width 0.35s var(--gt-ease),
+    margin 0.35s var(--gt-ease),
+    opacity 0.25s var(--gt-ease);
+}
+
+.gt-vol::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+  appearance: none;
+}
+
+.gt-cgroup-vol:hover .gt-vol,
+.gt-vol:focus-visible {
+  width: 92px;
+  margin: 0 14px 0 6px;
+  opacity: 1;
+}
+
+/* Scrubber */
+.gt-scrub {
+  --gt-played: 0;
+  --gt-buffered: 0;
+  --gt-hover: 0;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.gt-scrub-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 24%);
+  backdrop-filter: blur(10px);
+  transition: height 0.25s var(--gt-spring);
+}
+
+.gt-scrub.gt-hovering .gt-scrub-track,
+.gt-scrub:focus-visible .gt-scrub-track {
+  height: 10px;
+}
+
+.gt-scrub-track i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+}
+
+.gt-buffered {
+  background: rgb(255 255 255 / 24%);
+  transform: scaleX(var(--gt-buffered));
+}
+
+.gt-played {
+  background: #fff;
+  transform: scaleX(var(--gt-played));
+}
+
+.gt-hoverfill {
+  background: rgb(255 255 255 / 22%);
+  opacity: 0;
+  transform: scaleX(var(--gt-hover));
+}
+
+.gt-scrub.gt-hovering .gt-hoverfill {
+  opacity: 1;
+}
+
+.gt-knob {
+  position: absolute;
+  left: calc(var(--gt-played) * 100%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 45%);
+  transform: translateX(-50%) scale(0);
+  transition: transform 0.25s var(--gt-spring);
+}
+
+.gt-scrub.gt-hovering .gt-knob,
+.gt-scrub:focus-visible .gt-knob {
+  transform: translateX(-50%) scale(1);
+}
+
+.gt-preview {
+  position: absolute;
+  bottom: 34px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s var(--gt-ease);
+}
+
+.gt-scrub.gt-hovering .gt-preview {
+  opacity: 1;
+}
+
+.gt-preview-img {
+  border: 2px solid rgb(255 255 255 / 85%);
+  border-radius: 14px;
+  background-color: #111;
+  background-repeat: no-repeat;
+  box-shadow: 0 20px 40px -12px rgb(0 0 0 / 80%);
+}
+
+.gt-preview-img[hidden] {
+  display: none;
+}
+
+.gt-preview-time {
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgb(0 0 0 / 62%);
+  backdrop-filter: blur(12px);
+}
+
+.gt-times {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -4px;
+  color: rgb(235 235 245 / 72%);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gt-live-pill {
+  display: none;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: var(--gt-live);
+}
+
+.gt-live-pill .gt-icon {
+  font-size: 14px;
+}
+
+.gt-live .gt-live-pill {
+  display: inline-flex;
+}
+
+.gt-live .gt-scrub,
+.gt-live .gt-remaining {
+  visibility: hidden;
+}
+
+/* Centre glyph flashed on play / pause / skip, like tvOS. */
+.gt-glyph {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  font-size: 42px;
+  background: rgb(40 40 48 / 45%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%);
+  opacity: 0;
+}
+
+.gt-glyph.gt-flash {
+  animation: gt-glyph 0.75s var(--gt-ease) both;
+}
+
+@keyframes gt-glyph {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* Speed menu */
+.gt-menu {
+  position: absolute;
+  z-index: 2;
+  min-width: 210px;
+  padding: 8px;
+  border-radius: 22px;
+  background: rgb(36 36 44 / 70%);
+  backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 14%);
+  box-shadow:
+    0 30px 60px -20px rgb(0 0 0 / 85%),
+    inset 0 1px 0 rgb(255 255 255 / 16%);
+  pointer-events: auto;
+  animation: gt-rise 0.25s var(--gt-ease) both;
+}
+
+.gt-menu-title {
+  padding: 8px 12px 6px;
+  color: rgb(235 235 245 / 60%);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.gt-menu-item {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gt-menu-item[aria-checked='true']::after {
+  content: '✓';
+}
+
+.gt-menu-item:hover,
+.gt-menu-item:focus-visible {
+  color: #000;
+  background: #f5f5f7;
+}
+
+/* ── Picture in Picture ────────────────────────────────────────────────────── */
+.gt-pip-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  display: grid;
+  place-items: center;
+  font-family: var(--gt-font);
+  background: radial-gradient(60% 60% at 50% 45%, rgb(60 70 110 / 45%), transparent 70%), #050507;
+}
+
+.gt-pip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  padding: 30px 40px;
+  border-radius: 30px;
+  color: var(--gt-text);
+  font-size: 18px;
+}
+
+.gt-pip-card > .gt-icon {
+  font-size: 48px;
+  opacity: 0.85;
+}
+
+html.gt-pip-open .gt-controls .gt-glyph {
+  display: none;
+}
+
+.gt-ytp-pip.ytp-button {
+  display: inline-grid !important;
+  place-items: center;
+  vertical-align: top;
+}
+
+.gt-ytp-pip .gt-icon {
+  width: 24px;
+  height: 24px;
+  color: #fff;
 }
